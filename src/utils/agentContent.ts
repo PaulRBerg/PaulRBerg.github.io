@@ -210,6 +210,23 @@ export const markdownUrl = (pageUrl: string): string => {
   return url.href;
 };
 
+// Cloudflare applies at most 100 `_headers` rules per deployment.
+const MAX_HEADER_RULES = 100;
+
+// Point each Markdown export at its HTML page so search engines index only the HTML.
+export const buildMarkdownHeaders = (pages: AgentPage[]): string => {
+  if (pages.length > MAX_HEADER_RULES) {
+    throw new Error(`${pages.length} Markdown exports exceed Cloudflare's _headers rule limit`);
+  }
+  const rules = pages
+    .toSorted((a, b) => a.url.localeCompare(b.url))
+    .map(
+      (page) =>
+        `${new URL(markdownUrl(page.url)).pathname}\n  Link: <${page.canonicalUrl}>; rel="canonical"`
+    );
+  return `\n# Canonical HTML pages for Markdown exports\n${rules.join("\n")}\n`;
+};
+
 export const buildLlmsIndex = (pages: AgentPage[]): string => {
   const homepage = pages.find((page) => new URL(page.url).pathname === "/");
   if (!homepage) {

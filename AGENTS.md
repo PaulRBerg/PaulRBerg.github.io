@@ -96,15 +96,22 @@ website.
 `build:site` generates `/llms.txt` and directory `index.md` exports from rendered, indexable HTML.
 Keep Markdown alternate links aligned with these outputs. Exports require a canonical URL and
 `<main>` content. Presentation pages link to `/llms.txt` without advertising unavailable Markdown.
-Never export raw MDX, drafts, archived sources, or presentation notes. Preserve article metadata,
-absolute links, images, code whitespace, tables, and footnotes. Run
-`node --test src/utils/seo.test.ts src/utils/agentContent.test.ts` after changing this pipeline.
+Each export also gets a `Link: rel="canonical"` rule, pointing at its HTML page's canonical URL,
+appended to `dist/_headers`. Those rules count toward Cloudflare's 100-rule `_headers` limit
+together with `public/_headers`. Never export raw MDX, drafts, archived sources, or presentation
+notes. Preserve article metadata, absolute links, images, code whitespace, tables, and footnotes.
+Run `node --test src/utils/seo.test.ts src/utils/agentContent.test.ts` after changing this pipeline.
 Verify generated files with `just build` and a production preview, rather than the dev server.
 
 Keep robots crawling allowed and retain the sitemap directive. Content signals permit `search` and
 `ai-input`; leave `ai-train` unspecified unless Paul requests a training policy. Cloudflare serves
 static Markdown files at explicit URLs. Runtime `Accept: text/markdown` negotiation requires a
 Worker script or proxy; static response headers can be configured with `public/_headers`.
+
+Search Console lists some intended behavior as not indexed. Expected entries: slash-less and
+`http://` URLs under "Page with redirect", `/search/` under "noindex", feeds, sitemaps, `llms.txt`,
+and Markdown exports under "Crawled" or "Alternate", and `app-stowfit` subdomain URLs. Validating a
+fix for these groups fails by design. Investigate only URLs outside these patterns.
 
 ## Blog Link Previews
 
