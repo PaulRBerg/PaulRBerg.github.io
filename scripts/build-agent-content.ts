@@ -1,7 +1,7 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { appendFile, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildAgentPage, buildLlmsIndex } from "../src/utils/agentContent.ts";
+import { buildAgentPage, buildLlmsIndex, buildMarkdownHeaders } from "../src/utils/agentContent.ts";
 import type { AgentPage } from "../src/utils/agentContent.ts";
 
 const outputDirectory = new URL("../dist/", import.meta.url);
@@ -45,4 +45,6 @@ const exportDirectory = async (directory: string): Promise<void> => {
 
 await exportDirectory(root);
 await writeFile(new URL("llms.txt", outputDirectory), buildLlmsIndex(pages));
+// Append so rules copied from public/_headers survive.
+await appendFile(new URL("_headers", outputDirectory), buildMarkdownHeaders(pages));
 console.log(`Generated Markdown exports for ${pages.length} published pages and dist/llms.txt`);

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAgentPage, buildLlmsIndex, markdownUrl } from "./agentContent.ts";
+import {
+  buildAgentPage,
+  buildLlmsIndex,
+  buildMarkdownHeaders,
+  markdownUrl
+} from "./agentContent.ts";
+import type { AgentPage } from "./agentContent.ts";
 
 const pageHtml = (content: string, extraHead = "") => `<!doctype html><html><head>
   <title>Article | Paul Razvan Berg</title>
@@ -116,4 +122,25 @@ await test("the content index lists actual Markdown exports separately from publ
     "https://prberg.com/about/index.md"
   );
   assert.throws(() => buildLlmsIndex([article]), /homepage/u);
+});
+
+const exportPage = (url: string, canonicalUrl = url): AgentPage => ({
+  article: false,
+  canonicalUrl,
+  description: "",
+  markdown: "",
+  title: "",
+  url
+});
+
+await test("Markdown exports declare their HTML pages as canonical", () => {
+  const homepage = exportPage("https://prberg.com/");
+  const article = exportPage("https://prberg.com/posts/example/", "https://example.com/original/");
+  assert.equal(
+    buildMarkdownHeaders([article, homepage]),
+    "\n# Canonical HTML pages for Markdown exports\n" +
+      '/index.md\n  Link: <https://prberg.com/>; rel="canonical"\n' +
+      '/posts/example/index.md\n  Link: <https://example.com/original/>; rel="canonical"\n'
+  );
+  assert.throws(() => buildMarkdownHeaders(Array.from({ length: 101 }, () => homepage)), /limit/u);
 });
